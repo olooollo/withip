@@ -1,41 +1,25 @@
-<!--
-Scaffold for the project README. README is the project's description on GitHub: what the
-project is and why it exists, for people opening the repository. It holds no instructions,
-workflows or rules for agents — those live in CLAUDE.md and the skills. Write the final content
-in the language the user writes in. Headers below are a starting point; localize them too.
--->
+# withip
 
-# [Project name]
+Run a command only when the public IP reported by ifconfig.me matches a Go regular expression.
 
-> **This README describes the project on GitHub.** Instructions for AI agents live in CLAUDE.md
-> and the .claude/skills/ skills.
+Build on macOS or Linux with Go 1.25 or newer.
 
-## About
-
-[Short description: what the project does and why it exists]
-
-## Project structure
-
-```
-.claude/                    # Knowledge base for AI agents
-├── skills/
-│   └── project-knowledge/  # Project docs (architecture, patterns, etc.)
-└── ...
-
-backlog.md        # Feature ideas and bugs (what to do later)
-work/             # Active features and bugs (what we're doing now)
-└── [features]/   # Each planned feature has one user-spec.md
-
-src/              # Source code
+```sh
+go build -o withip .
 ```
 
-## Development methodology
+Create `~/.withip.conf` with one nonempty line. Replace the example address with yours. Matches can be partial, so use anchors and escape dots for an exact match.
 
-The project uses a **spec-driven approach** with AI agents:
+```text
+^203\.0\.113\.7$
+```
 
-1. **User Spec** (user's language) → agree on the complete outcome
-2. **Implementation** → a new AI-agent chat executes that user-spec directly
-3. **Finalization** → project documentation is updated and the feature is archived
+Prefix a command and its arguments with `./withip`.
 
-Future feature ideas and known bugs are tracked in `backlog.md`. Active feature and bug work lives
-in the `work/` folder.
+```sh
+./withip git fetch origin
+```
+
+The check takes up to five seconds. A failed check or mismatch blocks execution and prints a diagnostic to stderr. The command runs directly and keeps its own exit status.
+
+The check only measures the route to https://ifconfig.me/ip at that moment. Proxies, split routing, or later network changes can give the command a different route.
